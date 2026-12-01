@@ -781,7 +781,7 @@ function arcScreen(){
  }
  const bar=`<div class="arc-toolbar"><div class="arc-score"><span><strong>${r.solved}</strong> решено${arcade.seconds?'':' / 10'}</span><span><strong>${r.errors}</strong> ошибок</span></div>${arcade.seconds?`<div class="arc-timer"><span>Осталось</span><strong id="arcade-clock" role="timer" aria-label="Осталось времени">${arcClockText()}</strong></div>`:''}<div class="arc-toolbar-buttons">${button(arcade.stage==='paused'?'Продолжить':'Пауза',arcade.stage==='paused'?'arc-resume':'arc-pause','secondary')}${arcade.stage==='playing'?button('Завершить','arc-finish','quiet-link'):button('К списку игр','arc-back','quiet-link')}</div></div>`;
  if(arcade.stage==='paused')return heading+bar+`<section class="arc-ready arc-paused"><h2>Пауза</h2><p>${arcade.automaticPause?'Вкладка была скрыта, поэтому игра остановилась.':(arcade.seconds?'Отсчёт остановлен. Задание продолжится с того же места.':'Задание продолжится с того же места.')}</p>${button('Продолжить раунд →','arc-resume','primary')}</section>`;
- return heading+bar+settings+`<div class="arc-play-layout"><section class="arc-board" aria-label="Игровое задание"><h2>${q.isAlphabet?'Узнай знак монгольского алфавита и выбери название буквы.':arcade.game==='chameleon'?'Найди: '+esc(arcForm().title):arcade.game==='memory'?'Найди три пары':g.how}</h2>${arcGameBody(q)}${arcSource(q)}<div class="arc-feedback ${q.done?'correct':q.error?'error':''}" role="status">${esc(q.feedback)}</div><div class="arc-task-actions">${q.done?button(!arcade.seconds&&r.solved>=10?'Посмотреть результат →':'Следующее задание →','arc-next','primary'):q.help?'<span class="arc-small">Помощь открыта</span>':button('Помощь','arc-help','secondary')}</div></section><aside class="arc-aside">${arcHelpPanel(q)||'<div class="arc-reference"><h3>Попробуй самостоятельно</h3><p>Цвет, образец и буквенный разбор скрыты. Если потребуется, открой помощь — результат будет отмечен как тренировочный.</p></div>'}</aside></div>`;
+ return heading+bar+settings+`<div class="arc-play-layout"><section class="arc-board" aria-label="Игровое задание"><h2>${q.isAlphabet?'Узнай знак монгольского алфавита и выбери название буквы.':arcade.game==='chameleon'?arcChameleonPrompt(q):arcade.game==='memory'?'Найди три пары':g.how}</h2>${arcGameBody(q)}${arcSource(q)}<div class="arc-feedback ${q.done?'correct':q.error?'error':''}" role="status">${esc(q.feedback)}</div><div class="arc-task-actions">${q.done?button(!arcade.seconds&&r.solved>=10?'Посмотреть результат →':'Следующее задание →','arc-next','primary'):q.help?'<span class="arc-small">Помощь открыта</span>':button('Помощь','arc-help','secondary')}</div></section><aside class="arc-aside">${arcHelpPanel(q)||'<div class="arc-reference"><h3>Попробуй самостоятельно</h3><p>Цвет, образец и буквенный разбор скрыты. Если потребуется, открой помощь — результат будет отмечен как тренировочный.</p></div>'}</aside></div>`;
 }
 APP.addEventListener('dragstart',e=>{const tile=e.target.closest('[data-token]');if(tile&&!tile.disabled&&e.dataTransfer)e.dataTransfer.setData('text/plain',tile.dataset.token);});
 APP.addEventListener('dragover',e=>{if(e.target.closest('[data-action="arc-slot"]'))e.preventDefault();});
@@ -1420,6 +1420,8 @@ const MI_HOME_HTML="<div class=\"mg-home\"><section class=\"mg-home-intro\"><div
 homeScreen=function(){return MI_HOME_HTML;};
 
 const starterKey = 'mongol-first-lesson-v1';
+const trackStorageKey = 'mongol-reading-track-v2';
+const legacyTrackStorageKey = 'mongol-reading-track-v1';
 const starterSteps = [
     'direction', 'forms', 'mouth', 'find-start', 'find-end', 'independent', 'phrase', 'done'
 ];
@@ -1439,13 +1441,24 @@ function homeStartCard(label, description, href) {
         + '<span class="mg-study-arrow" aria-hidden="true">→</span></a>';
 }
 
-function renderReadingHome(markup, step) {
+function hasSavedReadingTrack() {
+    try {
+        const stage = localStorage.getItem(trackStorageKey) ?? localStorage.getItem(legacyTrackStorageKey);
+        return Boolean(stage && stage !== 'welcome');
+    } catch {
+        return false;
+    }
+}
+
+function renderReadingHome(markup, step, trackStarted = hasSavedReadingTrack()) {
     const finished = step === 'done';
     const href = finished ? '#reading-track' : '#first-lesson/' + (step || starterSteps[0]);
     const label = finished ? 'Продолжить обучение' : step ? 'Продолжить первый урок' : 'Начать с первого урока';
     const link = '<a class="starter-home-link" href="' + href + '">' + label + '</a>';
+    const trackDescription = trackStarted ? 'Продолжить с сохранённого шага.'
+        : 'От первой буквы до первых слов. По два коротких задания на букву.';
     const cards = '<nav class="mg-study-cards" aria-label="Быстрый старт">'
-        + homeStartCard('Основы чтения', 'От первой буквы до первых слов. По два коротких задания на букву.', '#reading-track')
+        + homeStartCard('Основы чтения', trackDescription, '#reading-track')
         + homeStartCard('Мои слова', 'Найди нужные слова и собери свой список для практики.', '#my-words') + '</nav>';
     return markup.replace('</p></div>', '</p>' + link + '</div>')
         .replace('<nav class="mg-home-grid', cards + '<nav class="mg-home-grid') + readingSourcesPanel();
@@ -5194,6 +5207,13 @@ nuSelectAction = function (event) {
     return true;
 };
 
+function arcChameleonPrompt({piece}) {
+    const letter = ARCADE_INFO[piece.letter].letter;
+    const formPrefix = letter + ' · ';
+    const form = piece.title.startsWith(formPrefix) ? piece.title.slice(formPrefix.length) : piece.title;
+    return 'Найди букву «' + esc(letter) + '» · ' + esc(form);
+}
+
 function withArcadeLetter(letter, renderWord) {
     if (letter === arcContext.letter) return renderWord();
     const previous = {...arcContext};
@@ -5425,7 +5445,7 @@ function starterPhrase() {
 
 const homeBeforeStarter = homeScreen;
 homeScreen = function () {
-    return renderReadingHome(homeBeforeStarter(), starterProgress.step);
+    return renderReadingHome(homeBeforeStarter(), starterProgress.step, trackFrontier > 0);
 };
 
 const contentBeforeStarter = siteContent;
@@ -5489,8 +5509,7 @@ nuAction = function (event) {
 };
 
 const readingTrackData = [{"id": "a", "course": "a", "explanation": "У отдельно написанной А соседей нет. В начале слова А соединяется с буквой снизу, в середине — с двумя соседями, в конце — только с буквой сверху.", "drills": {"initial": [["wa90d20e67026", 0]], "final": [["w8fd494501885", 3]]}, "models": {"initial": ["wa90d20e67026", 0], "medial": ["w69f3c56c2ff2", 1], "final": ["w1c45cd7849bb", 2]}}, {"id": "m", "course": "x182e", "explanation": "Проследи вертикальную линию в каждой записи. М в начале соединяется со следующей буквой, в середине — с обеими, а в конце завершает слово.", "reading": {"beforePractice": true, "title": "Первое слово", "prompt": "Прочитай запись сверху вниз, затем проверь, как это слово пишется сегодня.", "words": ["w1c45cd7849bb"], "note": "В традиционной записи видны А, М и снова А. Сегодня это слово пишут «ам». Конечная А сохранилась в традиционном письме."}, "drills": {"initial": [["w69f3c56c2ff2", 0]], "final": [["w4546e390cddd", 4]]}, "models": {"initial": ["w69f3c56c2ff2", 0], "medial": ["w1c45cd7849bb", 1], "final": ["wfc409c1c0d80", 2]}}, {"id": "n", "course": "x1828", "explanation": "У Н бывает точка. В начале слова она часто видна перед гласной. В середине приглядись к обеим соседним буквам, а в конце — к нижнему очертанию Н.", "reading": {"beforePractice": true, "title": "Читаем с буквами А, М и Н", "prompt": "В этих словах встречаются только три знакомые буквы. Прочитай каждую запись сверху вниз.", "words": ["w0b97456c30db", "w6cc497358b97"], "note": "В слове «манан» одна Н стоит между двумя А, а вторая завершает слово."}, "drills": {"initial": [["w0b97456c30db", 0]], "final": [["wd91b91779684", 2]]}, "models": {"initial": ["w0b97456c30db", 0], "medial": ["w33cfedf653ec", 1], "final": ["w6cc497358b97", 4]}}, {"id": "o", "course": "o", "explanation": "Сравни О в начале и между согласными. В показанном написании «одоо» она завершает слово.", "reading": {"beforePractice": true, "title": "Читаем слова с О", "prompt": "Прочитай каждую запись сверху вниз. Где в каждом слове стоит О?", "words": ["wfc409c1c0d80", "w0aef28233108"], "note": "В слове «ном» О стоит между Н и М, а в слове «он» О начинает запись."}, "drills": {"initial": [["w0aef28233108", 0]], "medial": [["w62adf79683cd", 2]]}, "models": {"initial": ["w0aef28233108", 0], "medial": ["wfc409c1c0d80", 1], "final": ["w5088b86789bd", 2]}}, {"id": "e", "course": "e", "explanation": "У Э меняются соединения с соседями. Сравни её сверху, в середине и внизу слова. В некоторых положениях Э и А похожи, поэтому полезно читать слово целиком.", "reading": {"title": "Первая фраза", "prompt": "Прочитай слово слева, затем слово справа. В каждом слове двигайся сверху вниз.", "words": ["we6c48add8823", "wfc409c1c0d80"], "modern": "Энэ ном.", "translation": "Эта книга.", "note": "«Энэ» указывает на книгу, о которой идёт речь. «Ном» означает «книга».", "check": {"wordId": "wa8fb4e69af00", "options": ["он", "эм", "ном"]}}, "drills": {"initial": [["we6c48add8823", 0]], "medial": [["wb5216e10c9b5", 2]]}, "models": {"initial": ["we6c48add8823", 0], "medial": ["wefcfb8df7903", 1], "final": ["we6c48add8823", 2]}}, {"id": "i", "course": "i", "explanation": "И меняет очертание при соединении с соседями. Сравни начало слова «ирэх» и нижнюю букву в «би».", "models": {"initial": ["w8780f9e4bf4e", 0], "medial": ["w83fc26445843", 2], "final": ["wa73104df60d7", 1]}, "drills": {"initial": [["w8780f9e4bf4e", 0]], "final": [["w136a5862b1bd", 2]]}}, {"id": "l", "course": "x182f", "explanation": "В слове «мал» Л завершает и традиционную запись, и современную. В «хэл» посмотри на гласную под письменной Л.", "models": {"initial": ["wa2a7554b50be", 0], "medial": ["w860663878298", 2], "final": ["w69f3c56c2ff2", 2]}, "drills": {"medial": [["w860663878298", 2]], "final": [["w7fc3c8bf1d7c", 3]]}}, {"id": "r", "course": "x1837", "explanation": "Р чаще встречается внутри слова или в конце. Сравни среднюю Р в «ирэх» и нижнюю Р в «гэр».", "models": {"initial": ["w812992cbd459", 0], "medial": ["w8780f9e4bf4e", 1], "final": ["wd0972fcf4d32", 2]}, "drills": {"medial": [["w8780f9e4bf4e", 1]], "final": [["w15979f2c8883", 3]]}}, {"id": "s", "course": "x1830", "explanation": "В слове «ус» С стоит в середине традиционной записи. Под ней пишется У, а в современной кириллице С завершает слово.", "models": {"initial": ["wc46a9cf780de", 0], "medial": ["w80dfd60eaeb9", 1], "final": ["w4ad519e339bf", 3]}, "drills": {"initial": [["wc46a9cf780de", 0]], "medial": [["w125ee40f0088", 2]]}}, {"id": "u", "course": "u", "explanation": "О и У могут выглядеть похоже. Сравни примеры У и прочитай слово целиком, чтобы уточнить гласную.", "reading": {"title": "Читаем ещё одну фразу", "prompt": "Прочитай левое слово, затем правое. В правой колонке ты уже знаешь слово целиком.", "words": ["wc56db4c75eca", "wfc409c1c0d80"], "modern": "Сайн ном.", "translation": "Хорошая книга.", "note": "В «сайн» два штриха принадлежат одной письменной И. В современной кириллице ей соответствует Й. «Ном» означает «книга».", "check": {"wordId": "wb4afc3261781", "options": ["амь", "мал", "морь"]}}, "models": {"initial": ["wa82cf6f36c91", 0], "medial": ["wd91b91779684", 1], "final": ["w7e25d1d50451", 4]}, "drills": {"initial": [["wa82cf6f36c91", 0]], "final": [["w1f70a4ee07d4", 5]]}}, {"id": "b", "course": "x182a", "explanation": "В «би» Б начинает запись. В традиционном написании «аав» Б стоит между гласными, а современное слово оканчивается на В.", "models": {"initial": ["wa73104df60d7", 0], "medial": ["wa90d20e67026", 1], "final": ["w0d3bed1d0fbe", 1]}, "drills": {"initial": [["wa73104df60d7", 0]], "medial": [["w1c02d2ebf0bf", 2]]}, "reading": {"phraseId": "bi-irebe", "title": "Читаем короткую реплику", "prompt": "Прочитай оба слова сверху вниз. Начни с левой колонки.", "note": "«Би» значит «я». В «ирэв» письменное окончание Б · Э показывает, что действие уже произошло. В современной кириллице ему соответствует конечная В."}, "pair": {"words": [{"id": "w1c45cd7849bb", "note": "Внизу стоит А. В современном «ам» для этой А отдельной буквы нет."}, {"id": "w136a5862b1bd", "note": "Внизу стоит И. В современном «амь» мягкость М обозначает Ь."}], "target": 1}}, {"id": "t", "course": "x1832", "explanation": "Сравни Т вверху слова «та» и между гласными в традиционном написании «өт».", "models": {"initial": ["w230201c6f059", 0], "medial": ["w61e4793ab6c5", 1], "final": ["w996d544d5429", 3]}, "drills": {"initial": [["w230201c6f059", 0]], "medial": [["wbd1ebed58619", 2]]}}, {"id": "d", "course": "x1833", "explanation": "Т и Д в некоторых положениях похожи. В примерах Д начинает слово «дүү» и заканчивает «ард».", "models": {"initial": ["wd65c47b8dedd", 0], "medial": ["wd68082d0f4f7", 1], "final": ["wa1856d2140fe", 3]}, "drills": {"initial": [["wd65c47b8dedd", 0]], "final": [["wbbb6331abeca", 4]]}, "pair": {"words": [{"id": "wbd1ebed58619", "focus": 2, "note": "В «амт» под письменной Т стоит А."}, {"id": "wd68082d0f4f7", "focus": 1, "note": "В «атга» под письменной Д стоит Х. Сравни её штрих с Т в соседней записи."}], "target": 1, "prompt": "Найди традиционное написание слова «атга». Сравни буквы в середине записей.", "resultPrompt": "Здесь у срединных Т и Д разные очертания. В других словах они могут совпадать.", "retryPrompt": "Попробуй ещё раз. Посмотри на середину записи и на соседние буквы."}}, {"id": "ue", "course": "ue", "explanation": "В традиционной записи «дүү» две Ү подряд. Сравни их соединение с Ү внутри слова «хүн».", "models": {"initial": ["wb5216e10c9b5", 0], "medial": ["w25b73824e6cd", 3], "final": ["wd65c47b8dedd", 4]}, "drills": {"initial": [["wb5216e10c9b5", 0]], "medial": [["w85e423059907", 3]]}}, {"id": "oe", "course": "oe", "explanation": "Ө и Ү могут выглядеть похоже. В слове «нөхөр» обрати внимание на вторую Ө перед Р.", "models": {"initial": ["wf07b3f9fcb82", 0], "medial": ["w9c71ea73d235", 3], "final": ["w76dfd8b3e745", 3]}, "drills": {"initial": [["wf07b3f9fcb82", 0]], "medial": [["w612e86390777", 3]]}, "pair": {"words": [{"id": "w296d8c45970a", "focus": 0, "note": "В «өд» сверху стоит Ө, а под Д записана Ү."}, {"id": "w30c18740f9de", "focus": 0, "note": "В «үд» сверху стоит Ү, а под Д записана Э."}], "target": 1, "prompt": "Найди «үд» («полдень»). В его традиционной записи под Д стоит Э.", "resultPrompt": "Начальные Ө и Ү здесь нарисованы одинаково. Прочитать их помогает остальная часть слова.", "retryPrompt": "Попробуй ещё раз. Верхние знаки совпадают. Сравни, что записано под Д."}}, {"id": "g", "course": "x182d", "explanation": "Форма Г зависит от её места и соседних букв. Сравни Г в «гал», «үг» и «ээмэг».", "models": {"initial": ["w2101fe29a621", 0], "medial": ["wca2ad00322e6", 1], "final": ["w44fdef443c95", 5]}, "drills": {"initial": [["w2101fe29a621", 0]], "medial": [["wbcb2d2889e3a", 2]]}}, {"id": "kh", "course": "x182c", "explanation": "Х меняет очертание в зависимости от соседей. В традиционном написании «ах» Х завершает основу перед отделённой А.", "models": {"initial": ["wb125ec2b8503", 0], "medial": ["w48693591fc10", 2], "final": ["w2b567c178313", 1]}, "drills": {"initial": [["wb125ec2b8503", 0]], "medial": [["w08d0540240d1", 1]]}, "modelLabels": {"final": "В конце основы"}, "dialogue": {"turns": [{"words": ["ken", "irebe"], "question": true, "translation": "Кто пришёл?"}, {"words": ["bi", "irebe"], "translation": "Я пришёл / пришла."}], "question": "Кто из собеседников пришёл?", "options": ["Тот, кто задал вопрос.", "Тот, кто ответил.", "Из диалога этого не узнать."], "answer": 1}}, {"id": "sh", "course": "x1831", "explanation": "В кириллице «тагш» заканчивается на Ш. В традиционной записи под Ш видна ещё А.", "models": {"initial": ["w6688ac5eef91", 0], "medial": ["wf4113c450670", 3], "final": ["w6c661e16a31e", 3]}, "drills": {"initial": [["w6688ac5eef91", 0]], "medial": [["w03dd655bce0d", 2]]}}, {"id": "ch", "course": "x1834", "explanation": "В «чи» Ч стоит перед И. В традиционном написании «эмч» под Ч тоже есть И.", "models": {"initial": ["wf9504ffd7eff", 0], "medial": ["we043dd102cdb", 2]}, "drills": {"initial": [["wf9504ffd7eff", 0]], "medial": [["w0d9a1ffa880e", 1]]}}, {"id": "zh", "course": "x1835", "explanation": "В «жил» Ж начинает запись. В традиционном написании «ээж» под Ж стоит И.", "models": {"initial": ["w804bbd62fbfa", 0], "medial": ["weba2e1184026", 1]}, "drills": {"initial": [["w804bbd62fbfa", 0]], "medial": [["w3c3e55e27128", 2]]}}, {"id": "y", "course": "x1836", "explanation": "В «юу» письменная Й начинает слово, а в «сайн» стоит внутри традиционной записи.", "models": {"initial": ["w6c497752a50a", 0], "medial": ["wc46a9cf780de", 2]}, "drills": {"initial": [["w6c497752a50a", 0]], "medial": [["wbd12b63b815d", 1]]}}, {"id": "ng", "course": "x1829", "explanation": "НГ распознаём в середине и в конце слова. Сравни НГ между Ө и Г в «өнгө» и внизу в «зан».", "models": {"medial": ["w5e9df3740af7", 1], "final": ["wfb9d08bc5edd", 2]}, "drills": {"medial": [["w5e9df3740af7", 1]], "final": [["w10cc3aa0a514", 4]]}, "dialogue": {"title": "Прочитай разговор", "turns": [{"words": ["chi", "yagu", "ungshiba"], "question": true, "translation": "Что ты прочитал / прочитала?", "notes": {"ungshiba": "Сверху стоят У и НГ. Письменной НГ здесь соответствует Н в «уншив»."}}, {"words": ["bi", "nom-i", "ungshiba"], "question": false, "translation": "Я прочитал / прочитала книгу.", "notes": {"nom-i": "Под М через узкий промежуток стоит отдельная И. Это окончание того же слова. В современной кириллице ему соответствует «-ыг»."}}], "question": "Что прочитал собеседник?", "options": ["Письмо", "Газету", "Книгу"], "answer": 2}}, {"id": "p", "course": "x182b", "explanation": "Здесь П показана в звукоподражательном «пүү» и в заимствованном названии «испани».", "models": {"initial": ["w6120f26a8d5c", 0], "medial": ["wdeffc1483448", 2]}, "drills": {"initial": [["w6120f26a8d5c", 0]], "medial": [["w507fda12ab65", 3]]}}, {"id": "v", "course": "x1838", "explanation": "В письменной В очертание зависит от соединения с соседями. В «гоё» она входит в традиционную запись слога с Ё.", "models": {"initial": ["w937e3692991d", 0], "medial": ["w96c88ff38a7f", 2]}, "drills": {"initial": [["w937e3692991d", 0]], "medial": [["w30fafeb2fda5", 3]]}, "finalText": {"title": "Итоговый текст", "intro": "Прочитай сначала левую колонку, затем правую. В каждой двигайся сверху вниз.", "turns": [{"words": ["bi", "ger-tur", "irebe"], "translation": "Я пришёл / пришла домой.", "notes": {"ger-tur": "Под основой «гэр» стоит Т · Ү · Р. Здесь это окончание отвечает на вопрос «куда?». По-русски в этой фразе получается «домой».", "irebe": "Окончание Б · Э показывает, что действие уже произошло."}}, {"words": ["bi", "nom-i", "ungshiba"], "translation": "Я прочитал / прочитала книгу.", "notes": {"nom-i": "Отдельная И после М показывает, что именно прочитали. В монгольской кириллице на этом месте пишется «-ыг»."}}], "question": "Куда пришёл рассказчик?", "options": ["В школу", "Домой", "В гости"], "answer": 1}}];
-const trackStorageKey = 'mongol-reading-track-v2';
-const legacyTrackStorageKey = 'mongol-reading-track-v1';
+const trackResumeKey = trackStorageKey + ':resume';
 const trackFinalAnswerKey = trackStorageKey + ':answered:';
 const trackPositions = {
     initial: 'В начале',
@@ -5522,6 +5541,7 @@ trackStages.push({id: 'done', kind: 'done'});
 
 const trackIndices = new Map(trackStages.map(({id}, index) => [id, index]));
 let trackFrontier = loadTrackFrontier();
+let trackLastOpened = null;
 let trackIndex = 0;
 let trackWrong = null;
 let trackSaveError = false;
@@ -5563,6 +5583,17 @@ function unlockTrack(index) {
     }
 }
 
+function trackResumeIndex() {
+    if (trackLastOpened !== null) return trackLastOpened;
+    try {
+        const index = trackIndices.get(localStorage.getItem(trackResumeKey));
+        if (index !== undefined && index <= trackFrontier) return index;
+    } catch {
+        // Browsers can restrict storage in an embedded trainer.
+    }
+    return trackFrontier;
+}
+
 function trackFinalTextAnswered(stage) {
     if (trackFinalAnswers.has(stage.id)) return true;
     try {
@@ -5592,6 +5623,12 @@ function openTrackStage(index) {
     trackWrong = null;
     state.section = 'reading-track';
     state.screen = 'reading-track';
+    trackLastOpened = index;
+    try {
+        localStorage.setItem(trackResumeKey, trackStages[index].id);
+    } catch {
+        trackSaveError = true;
+    }
 }
 
 function trackDraw(word, font, options) {
@@ -5637,7 +5674,7 @@ function trackPanel(stage, title, lead, body) {
         ? '<p class="track-lesson-count">Буква ' + lessonNumber + ' из ' + readingTrackData.length + '</p>'
         : '';
     const warning = trackSaveError
-        ? '<p class="nu-caption" role="status">Шаги сохраняются до закрытия вкладки.</p>' : '';
+        ? '<p class="nu-caption" role="status">Браузер не сохраняет прогресс после перезагрузки страницы.</p>' : '';
     return '<section class="reading-track">' + trackMappedStages(stage)
         + '<header class="track-heading">' + count
         + '<progress class="track-progress" value="' + trackFrontier + '" max="' + (trackStages.length - 1)
@@ -5864,7 +5901,9 @@ applySiteLocation = function () {
         return routeBeforeTrack();
     }
     trackFrontier = Math.max(trackFrontier, loadTrackFrontier());
-    const desired = trackIndices.get(requested) ?? legacyTrackIndex(requested) ?? trackFrontier;
+    const desired = requested
+        ? trackIndices.get(requested) ?? legacyTrackIndex(requested) ?? trackFrontier
+        : trackResumeIndex();
     openTrackStage(Math.min(desired, trackFrontier));
     const route = trackRoute(trackIndex);
     if (location.hash !== route) history.replaceState(null, '', route);
