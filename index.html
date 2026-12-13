@@ -1792,6 +1792,351 @@ html,body{background:var(--mg-paper)!important;color:var(--mg-ink)!important}bod
         max-height: 170px;
     }
 }
+
+#app .track-report {
+    margin: 0 0 12px;
+    padding: 14px clamp(12px,3vw,20px);
+    border: 1px solid var(--mg-line);
+    background: var(--mg-surface);
+    border-radius: 12px;
+    color: var(--mg-blue);
+    font-size: 15px;
+}
+#app .track-report > div, #app .track-sample, #app .track-due, #app .track-home-due {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 22px;
+}
+#app .track-home-due, #app .track-due {
+    justify-content:space-between;
+    color:var(--mg-blue);
+    background:var(--mg-surface);
+    border:1px solid var(--mg-line);
+    border-radius:12px;
+    padding:10px 18px;
+    grid-column:1/-1;
+    font-size:16px;
+}
+#app .track-home-due { text-decoration:none; font-weight:600; }
+#app .track-home-due span { font-size:14px; font-weight:400; }
+#app .track-due {margin:0 0 16px;}
+#app .track-report b {font-size:17px; font-variant-numeric:tabular-nums; margin-left:4px;}
+#app .track-report p {margin:8px 0 4px;}
+#app .track-report .nu-caption {font-size:13px;line-height:1.45;}
+#app .track-focus {
+    display:inline-grid;
+    place-items:center;
+    padding:6px 12px;
+    border-radius:9px;
+    background:var(--mg-paper);
+    border:1px solid var(--mg-line);
+}
+#app .track-focus .connected-word { width:106px; height:92px!important; overflow:hidden; }
+#app .track-sample {margin-bottom:14px;font-weight:600;}
+#app .track-sample .connected-word {width:86px;height:66px!important;}
+#app .track-hint-link {
+    cursor:pointer;
+    min-height:44px;
+    font:inherit;
+    font-size:15px;
+    text-decoration:underline;
+    text-underline-offset:4px;
+    padding:8px 0;
+    border:0;
+    background:transparent;
+    color:var(--mg-blue);
+}
+#app .track-answer-list .track-answer[lang] {min-width:76px;}
+#app .track-answer-list .track-answer {white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+#app .reading-track .track-feedback {overflow-wrap:anywhere;}
+@media(max-width:480px) {
+    #app .track-report > div {gap:4px 14px;}
+    #app .track-sample {gap:12px;margin-bottom:8px;}
+    #app .track-sample .connected-word {width:64px;height:48px!important;}
+}
+#app .track-context {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:start;max-width:100%}
+#app .track-context > span {padding:5px;display:grid;justify-items:center;border:1px solid transparent;border-radius:7px}
+#app .track-context > .track-context-target {border:2px solid var(--mg-red);background:var(--mg-surface)}
+
+#app .site-main :is(.contrast-entry, .contrast-grid a, .contrast-work, .contrast-result) {
+    background: var(--mg-surface);
+    border: 1px solid var(--mg-line);
+    border-radius: 16px;
+    padding: clamp(16px, 3vw, 28px);
+}
+#app .site-main :is(.contrast-entry, .contrast-grid a) {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    color: var(--mg-ink);
+    text-decoration: none;
+    line-height: 1.45;
+    font-size: 15px;
+}
+#app .site-main .contrast-entry {
+    position: relative;
+    padding-right: 56px;
+    margin-top: 20px;
+    max-width: 680px;
+}
+#app .contrast-entry::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 6px);
+    right: 28px;
+    width: 10px;
+    height: 10px;
+    border: solid var(--mg-red);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+#app .site-main :is(.contrast-entry, .contrast-grid a):is(:hover, :focus-visible) {
+    border-color: var(--mg-red);
+}
+#app :is(.contrast-entry, .contrast-grid a) strong {
+    color: var(--mg-blue);
+    font-size: 21px;
+}
+#app .reading-contrasts {
+    max-width: 920px;
+    margin-inline: auto;
+}
+#app .contrast-head, #app .contrast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+#app .contrast-head {
+    margin-bottom: 22px;
+    justify-content: space-between;
+    align-items: baseline;
+}
+#app .reading-contrasts .nu-title {margin: 0 !important}
+#app .reading-contrasts a {color: var(--mg-blue); text-underline-offset: .2em}
+#app .contrast-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 2vw, 18px);
+    margin-top: 20px;
+}
+#app .contrast-grid small, #app .contrast-count {font-size: 13px; color: var(--muted)}
+#app .contrast-work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px clamp(16px, 3vw, 34px);
+    align-items: start;
+    grid-template-areas: 'art prompt' 'art check';
+    grid-template-rows: 1fr 1fr;
+}
+#app .contrast-prompt {grid-area: prompt; align-self: end}
+#app .contrast-prompt > :last-child {margin: 0}
+#app .contrast-prompt h2 {font-size: clamp(17px, 2.2vw, 21px); line-height: 1.4}
+#app .contrast-check {grid-area: check}
+#app .contrast-check p {margin-block: 4px 16px}
+#app .contrast-check strong {color: var(--mg-blue)}
+#app .contrast-art {grid-area: art; align-self: center; text-align: center; min-width: 0}
+#app .contrast-columns {display: flex; gap: 10px; justify-content: center}
+#app .contrast-columns figure {margin: 0; flex: 1; min-width: 0}
+#app .contrast-drawing {
+    color: #1a3c2b;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    border-radius: 12px;
+    height: 260px;
+    padding: 8px;
+}
+#app .contrast-drawing svg {width: 100%; max-height: 244px}
+#app .contrast-drawing svg.connected-word {height: 100% !important}
+#app .contrast-drawing svg:not(.connected-word) {height: 80%}
+#app .contrast-columns figcaption {display: block; margin-top: 10px; line-height: 1.45}
+#app .contrast-columns figcaption b {margin-inline-end: .5em; font-size: 21px}
+#app .contrast-columns figcaption span {font-size: 17px}
+#app .contrast-columns figcaption small {display: block; font-size: 14px; overflow-wrap: anywhere}
+#app .contrast-art button.quiet-link {min-height: 44px; margin-top: 4px}
+#app .contrast-result details {line-height: 1.6; padding-block: 10px; border-top: 1px solid var(--mg-line)}
+#app .contrast-result summary {color: var(--mg-blue); cursor: pointer}
+#app .contrast-result .contrast-columns {max-width: 380px; margin: 16px auto}
+#app .contrast-result .contrast-actions {margin-top: 16px}
+#app .contrast-result h2 {margin-top: 0}
+@media (max-width: 720px) {
+    #app .contrast-work {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas: 'prompt' 'art' 'check';
+        row-gap: 12px;
+    }
+    #app .contrast-prompt p {margin-top: 0}
+    #app .contrast-drawing {height: 190px}
+    #app .contrast-drawing svg {max-height: 174px}
+    #app .contrast-check button, #app .contrast-actions button {flex: auto}
+    #app .contrast-check button.primary {width: 100%}
+    #app .contrast-head {margin-bottom: 14px}
+    #app .contrast-columns figcaption small {font-size: 13px}
+    #app .site-main .contrast-grid a {padding: 12px; font-size: 14px}
+    #app .contrast-grid small {font-size: 12px}
+}
+
+/* One additional route inside «Фразы и тексты». No changes to the old practice pages. */
+#app .folio-entry {
+    display:grid;
+    align-items:center;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:6px 20px;
+    padding:16px 20px;
+    margin-bottom:24px;
+    border:1px solid var(--mg-line);
+    border-radius:12px;
+    background:var(--mg-surface);
+    text-decoration:none;
+    color:var(--mg-blue);
+}
+#app .folio-entry:hover { border-color:var(--mg-red) }
+#app .folio-entry b { font-size:22px; color:var(--mg-red) }
+#app .folio-entry span,#app .folio header small,#app .folio-set>span,
+#app .folio-scan figcaption { color:var(--muted); font-size:14px; line-height:1.45 }
+#app .folio { max-width:940px; margin:auto; min-width:0 }
+#app .folio :is(.folio-head,.folio-nav,.folio-paper,.folio-columns,.folio-column) {
+    display:flex;
+    gap:14px;
+    align-items:center;
+    justify-content:center;
+}
+#app .folio .folio-head,#app .folio .folio-nav { justify-content:space-between; flex-wrap:wrap; margin-block:0 24px }
+#app .folio .folio-head .nu-field { margin:0; width:min(100%,300px); min-width:0 }
+#app .folio .nu-title { margin-bottom:4px!important }
+#app .folio :is(.folio-guide,.folio-check) { margin:14px 0 20px; max-width:72ch; scroll-margin-top:14px }
+#app .folio .folio-panels {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(16px,3.5vw,32px);
+    padding:clamp(16px,3vw,28px);
+    border-radius:15px;
+    border:1px solid var(--mg-line);
+    background:var(--mg-surface);
+}
+#app .folio .folio-panels.solo { grid-template-columns:minmax(0,1fr) }
+#app .folio .folio-paper { align-items:flex-start; min-width:0; gap:clamp(8px,2vw,24px) }
+#app .folio .folio-set { min-width:0 }
+#app .folio .folio-columns { align-items:flex-start; gap:clamp(4px,1.5vw,15px) }
+#app .folio .folio-column { flex-direction:column; min-width:0; gap:6px }
+#app .folio .folio-word {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:42px;
+    padding:5px 4px;
+    gap:2px;
+    border:1px solid transparent;
+    border-radius:9px;
+    cursor:pointer;
+    background:transparent;
+    box-shadow:none;
+}
+#app .folio .folio-word small { font-size:11px; color:var(--muted); align-self:flex-start; min-width:12px }
+#app .folio .folio-word .connected-word { max-height:175px!important; max-width:60px!important; margin:0 }
+#app .folio .folio-word[aria-pressed=true] { background:var(--soft); border-color:#bea574 }
+#app .folio :is(.folio-word,.folio-range):hover { border-color:var(--mg-red) }
+#app .folio :is(.folio-scan,.folio-set) { text-align:center; margin:0 }
+#app .folio .folio-scan { width:110px; flex-shrink:0 }
+#app .folio :is(.folio-set>span,.folio-scan figcaption) { display:block; min-height:42px; margin:0 auto 10px; font-size:13px }
+#app .folio .folio-image { position:relative; width:74px; margin:auto; background:white; border-radius:4px }
+#app .folio .folio-image img { width:100%; height:448px; display:block; margin:0; object-fit:contain }
+#app .folio .folio-image:has(button:nth-of-type(6)) img { height:464px; width:auto; margin:auto }
+#app .folio button.folio-range {
+    position:absolute;
+    left:0;
+    width:100%;
+    min-height:0;
+    margin:0;
+    padding:0;
+    background:transparent;
+    border:2px solid transparent;
+    border-radius:6px;
+    box-shadow:none;
+    cursor:pointer;
+}
+#app .folio .folio-range[aria-pressed=true] { background:#bc832a16; border-color:#ac7543 }
+#app .folio .nu-reading-side { min-width:0; border-left:1px solid var(--mg-line); padding:0 0 0 clamp(16px,3vw,28px) }
+#app .folio .folio-translation { margin:0 0 14px; font-size:19px; color:var(--mg-blue); font-weight:600; line-height:1.5 }
+#app .folio .folio-note,#app .folio .folio-form { color:var(--mg-ink); font-size:15px; margin-block:14px }
+#app .folio .folio-form { border-left:3px solid var(--mg-red); padding-left:14px }
+#app .folio .folio-more>summary { min-height:38px; padding-block:8px; color:var(--mg-blue); cursor:pointer }
+#app .folio .folio-nav { margin-top:22px }
+#app .folio .folio-nav a { min-height:42px; display:inline-flex; align-items:center; color:var(--mg-blue) }
+#app .folio .folio-check h2 { font-size:20px; margin:0 }
+#app .folio .folio-response { margin:0 0 8px; color:var(--mg-red); font-weight:600 }
+#app .folio .nu-modern-word { display:inline-block; white-space:pre }
+@media (max-width:760px) {
+    #app .folio-entry { grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; padding:14px 16px }
+    #app .folio-entry b { grid-row:1/3; grid-column:2 }
+    #app .folio .folio-panels { grid-template-columns:minmax(0,1fr); padding:16px 12px }
+    #app .folio .nu-reading-side { border:0; border-top:1px solid var(--mg-line); padding:14px 0 0 }
+    #app .folio .folio-paper { gap:8px }
+    #app .folio .folio-word .connected-word { max-width:40px!important; max-height:132px!important }
+    #app .folio .folio-scan { width:84px }
+    #app .folio .folio-word { padding:4px 2px }
+    #app .folio .folio-nav { gap:6px; font-size:14px }
+    #app .folio .folio-nav button.secondary { padding:9px }
+    #app .folio .folio-image img { height:372px }
+    #app .folio .folio-image:has(button:nth-of-type(6)) img { height:380px }
+}
+@media (max-width:375px) {
+    #app .folio .folio-nav button { order:3; width:100% }
+    #app .folio .folio-word small { min-width:8px }
+    #app .folio .folio-scan { width:67px }
+    #app .folio .folio-image { width:62px }
+}
+
+#app .track-transfer {
+    margin-block: 12px 18px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--mg-line);
+}
+
+#app .track-transfer p {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+#app .track-transfer div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 8px;
+}
+
+#app .track-transfer button {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--mg-line);
+    border-radius: 8px;
+    background: var(--mg-surface);
+    color: var(--mg-blue);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#app .track-transfer button:is(:hover, :focus-visible) {
+    border-color: var(--mg-blue);
+}
+
+#app .track-transfer input[hidden] {
+    display: none;
+}
+
+#app .track-transfer [role="status"]:not(:empty) {
+    margin-block-start: 8px;
+    color: var(--mg-blue);
+}
 </style></head><body><div id="app" class="app min-h-screen flex flex-col"><section class="nu-loading" data-loader data-loader-state="loading" aria-labelledby="nu-loading-title">
   <div class="nu-loading-panel">
     <div class="nu-loading-art" aria-hidden="true">
@@ -1818,7 +2163,7 @@ html,body{background:var(--mg-paper)!important;color:var(--mg-ink)!important}bod
         retry.hidden = false;
     };
 })();
-</script><template id="trainer-home-template"><div class="mg-home"><section class="mg-home-intro"><div class="mg-home-copy"><span class="mg-intro-line" aria-hidden="true"></span><h1>Читаем<br>монгольское письмо</h1><p>Начните с букв, затем переходите<br class="mg-wide-break"> к фразам и диалогам.</p></div><img class="mg-ger-art" src="./ger.webp" width="1200" height="800" alt="Светлый монгольский гэр с расписной дверью в степи, иллюстрация по мотивам монгол зураг" decoding="async" fetchpriority="high"></section><nav class="mg-home-grid mb-12" aria-label="Разделы тренажёра"><a id="mg-tile-letters" class="mg-home-tile mg-tile-letters" href="#vowels"><div class="mg-tile-top"><span class="mg-tile-icon"><svg class="connected-word" role="img" aria-label="Монгольская буква А" viewBox="-47 -80 983 1079" fill="#B84C17"><path d="M292 74H226L200 437Q196 501 180.5 538.0Q165 575 118 575Q72 575 10 550V623Q81 653 139 653Q189 653 217.0 633.0Q245 613 257.5 575.5Q270 538 274.0 484.0Q278 430 281 361H285Q318 444 444 444H522V364H445Q391 364 361.5 350.5Q332 337 319.0 305.5Q306 274 302 219ZM720 53Q640 58 581.0 102.5Q522 147 490.5 216.0Q459 285 459 364V444H533Q533 378 541.0 323.0Q549 268 573.0 225.5Q597 183 643 156Q643 308 665.5 437.5Q688 567 727.5 668.5Q767 770 817 836H909Q817 723 768.5 546.5Q720 370 720 156Z" transform="matrix(0 1 1 0 0 0)"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Буквы</h2><p>Гласные и согласные. Знакомимся со знаками и их формами.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-joins" class="mg-home-tile mg-tile-joins" href="#combinations"><div class="mg-tile-top"><span class="mg-tile-icon"><svg class="connected-word" role="img" aria-label="Монгольское сочетание НИ" viewBox="-263 -80 1090 1153" fill="#9A3152"><path d="M118 575Q72 575 10 550V623Q81 653 139 653Q189 653 217.0 633.0Q245 613 257.5 575.5Q270 538 274.0 484.0Q278 430 281 361H285Q318 444 444 444H522V364H445Q391 364 361.5 350.5Q332 337 319.0 305.5Q306 274 302 219L292 74H226L200 437Q196 501 180.5 538.0Q165 575 118 575ZM219 -124Q281 -37 340 22L401 -47Q356 -79 321.5 -108.0Q287 -137 262 -163Z" transform="matrix(0 1 1 0 0 0)"/><path d="M127 42Q-2 234 -2 407Q-2 497 23.5 569.5Q49 642 99.5 684.5Q150 727 226 727Q284 727 326.0 699.5Q368 672 395.5 624.5Q423 577 437.5 515.5Q452 454 456 386L376 376Q369 504 330.5 574.0Q292 644 226 644Q157 644 117.0 585.5Q77 527 77 407Q77 316 108.5 241.5Q140 167 198 85Z" transform="matrix(0 1 1 0 0 492)" fill="#135EA8"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Сочетания</h2><p>Узнаём соединения букв и читаем их в словах.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-rules" class="mg-home-tile mg-tile-rules" href="#rules"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 17c-6-5-15-6-23-3v35c8-3 17-2 23 3 6-5 15-6 23-3V14c-8-3-17-2-23 3Zm0 0v35"/><path d="M16 24h9m-9 8h9m14-8h9m-9 8h9m-9 8h6" stroke-width="1.4"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Правила чтения</h2><p>Короткие объяснения с понятными примерами.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-phrases" class="mg-home-tile mg-tile-phrases" href="#phrases"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 9h24l9 9v37H17zM41 9v10h9"/><path d="M26 24v19m7-19v24m7-24v15"/><path d="m9 19-4 4 4 4m45 12 5 5-5 5" stroke-width="1.3"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Фразы и тексты</h2><p>От первых двух слов к связному чтению.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-dialogues" class="mg-home-tile mg-tile-dialogues" href="#dialogues"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h34v25H24l-10 8v-8H9z"/><path d="M24 44v6h16l10 8v-8h6V26h-7"/><path d="M18 20h16m-16 8h11m6 14h12" stroke-width="1.5"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Диалоги</h2><p>Короткие разговоры с переводом и цветным разбором.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-games" class="mg-home-tile mg-tile-games" href="#games"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="21" height="21" rx="3"/><rect x="35" y="9" width="21" height="21" rx="3"/><rect x="9" y="35" width="21" height="21" rx="3"/><path d="m46 35 11 11-11 11-11-11z"/><path d="m15 19 4 4 6-7m16 4h9M19 41v9" stroke-width="1.5"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Игры</h2><p>Повторяем знакомые буквы и проверяем себя.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a></nav></div></template><script data-trainer-src="./trainer.js?v=e10066bbbef1">(() => {
+</script><template id="trainer-home-template"><div class="mg-home"><section class="mg-home-intro"><div class="mg-home-copy"><span class="mg-intro-line" aria-hidden="true"></span><h1>Читаем<br>монгольское письмо</h1><p>Начните с букв, затем переходите<br class="mg-wide-break"> к фразам и диалогам.</p></div><img class="mg-ger-art" src="./ger.webp" width="1200" height="800" alt="Светлый монгольский гэр с расписной дверью в степи, иллюстрация по мотивам монгол зураг" decoding="async" fetchpriority="high"></section><nav class="mg-home-grid mb-12" aria-label="Разделы тренажёра"><a id="mg-tile-letters" class="mg-home-tile mg-tile-letters" href="#vowels"><div class="mg-tile-top"><span class="mg-tile-icon"><svg class="connected-word" role="img" aria-label="Монгольская буква А" viewBox="-47 -80 983 1079" fill="#B84C17"><path d="M292 74H226L200 437Q196 501 180.5 538.0Q165 575 118 575Q72 575 10 550V623Q81 653 139 653Q189 653 217.0 633.0Q245 613 257.5 575.5Q270 538 274.0 484.0Q278 430 281 361H285Q318 444 444 444H522V364H445Q391 364 361.5 350.5Q332 337 319.0 305.5Q306 274 302 219ZM720 53Q640 58 581.0 102.5Q522 147 490.5 216.0Q459 285 459 364V444H533Q533 378 541.0 323.0Q549 268 573.0 225.5Q597 183 643 156Q643 308 665.5 437.5Q688 567 727.5 668.5Q767 770 817 836H909Q817 723 768.5 546.5Q720 370 720 156Z" transform="matrix(0 1 1 0 0 0)"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Буквы</h2><p>Гласные и согласные. Знакомимся со знаками и их формами.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-joins" class="mg-home-tile mg-tile-joins" href="#combinations"><div class="mg-tile-top"><span class="mg-tile-icon"><svg class="connected-word" role="img" aria-label="Монгольское сочетание НИ" viewBox="-263 -80 1090 1153" fill="#9A3152"><path d="M118 575Q72 575 10 550V623Q81 653 139 653Q189 653 217.0 633.0Q245 613 257.5 575.5Q270 538 274.0 484.0Q278 430 281 361H285Q318 444 444 444H522V364H445Q391 364 361.5 350.5Q332 337 319.0 305.5Q306 274 302 219L292 74H226L200 437Q196 501 180.5 538.0Q165 575 118 575ZM219 -124Q281 -37 340 22L401 -47Q356 -79 321.5 -108.0Q287 -137 262 -163Z" transform="matrix(0 1 1 0 0 0)"/><path d="M127 42Q-2 234 -2 407Q-2 497 23.5 569.5Q49 642 99.5 684.5Q150 727 226 727Q284 727 326.0 699.5Q368 672 395.5 624.5Q423 577 437.5 515.5Q452 454 456 386L376 376Q369 504 330.5 574.0Q292 644 226 644Q157 644 117.0 585.5Q77 527 77 407Q77 316 108.5 241.5Q140 167 198 85Z" transform="matrix(0 1 1 0 0 492)" fill="#135EA8"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Сочетания</h2><p>Узнаём соединения букв и читаем их в словах.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-rules" class="mg-home-tile mg-tile-rules" href="#rules"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 17c-6-5-15-6-23-3v35c8-3 17-2 23 3 6-5 15-6 23-3V14c-8-3-17-2-23 3Zm0 0v35"/><path d="M16 24h9m-9 8h9m14-8h9m-9 8h9m-9 8h6" stroke-width="1.4"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Правила чтения</h2><p>Короткие объяснения с понятными примерами.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-phrases" class="mg-home-tile mg-tile-phrases" href="#phrases"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 9h24l9 9v37H17zM41 9v10h9"/><path d="M26 24v19m7-19v24m7-24v15"/><path d="m9 19-4 4 4 4m45 12 5 5-5 5" stroke-width="1.3"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Фразы и тексты</h2><p>От первых двух слов к связному чтению.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-dialogues" class="mg-home-tile mg-tile-dialogues" href="#dialogues"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11h34v25H24l-10 8v-8H9z"/><path d="M24 44v6h16l10 8v-8h6V26h-7"/><path d="M18 20h16m-16 8h11m6 14h12" stroke-width="1.5"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Диалоги</h2><p>Короткие разговоры с переводом и цветным разбором.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a><a id="mg-tile-games" class="mg-home-tile mg-tile-games" href="#games"><div class="mg-tile-top"><span class="mg-tile-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="21" height="21" rx="3"/><rect x="35" y="9" width="21" height="21" rx="3"/><rect x="9" y="35" width="21" height="21" rx="3"/><path d="m46 35 11 11-11 11-11-11z"/><path d="m15 19 4 4 6-7m16 4h9M19 41v9" stroke-width="1.5"/></svg></span><span class="mg-tile-arrow" aria-hidden="true">↗</span></div><div><h2>Игры</h2><p>Повторяем знакомые буквы и проверяем себя.</p></div><span class="mg-tile-corner" aria-hidden="true"></span></a></nav></div></template><script data-trainer-src="./trainer.js?v=39d9c9f122c3">(() => {
 const esc = value => {
     const span = document.createElement("span");
     span.textContent = value;
@@ -1855,16 +2200,26 @@ function hasSavedReadingTrack() {
     }
 }
 
+function homeShortReview() {
+    try {
+        const data = JSON.parse(localStorage.getItem('mongol-reading-skills-v1') || '{}');
+        const stage = localStorage.getItem(trackStorageKey) || '';
+        const number = ['welcome','a','m','n','o','e','i','l','r','s','u','b','t','d','ue','oe','g','kh','sh','ch','zh','y','ng','p','v','done'].indexOf(stage.split('/')[0]);
+        const due = Object.values(data.due || {}).some(d=>d.at <= Date.now() || (d.after && number >= d.after));
+        return due ? '<a class="track-home-due" href="#reading-track/review">Повторить знакомые буквы <span>до трёх слов →</span></a>' : '';
+    } catch { return ''; }
+}
+
 function renderReadingHome(markup, step, trackStarted = hasSavedReadingTrack()) {
     const finished = step === 'done';
     const href = finished ? '#reading-track' : '#first-lesson/' + (step || starterSteps[0]);
     const label = finished ? 'Продолжить обучение' : step ? 'Продолжить первый урок' : 'Начать с первого урока';
     const link = '<a class="starter-home-link" href="' + href + '">' + label + '</a>';
     const trackDescription = trackStarted ? 'Продолжить с сохранённого шага.'
-        : 'От первой буквы до первых слов. По два коротких задания на букву.';
+        : 'От первой буквы до первых слов. От трёх до пяти заданий на букву.';
     const cards = '<nav class="mg-study-cards" aria-label="Быстрый старт">'
         + homeStartCard('Основы чтения', trackDescription, '#reading-track')
-        + homeStartCard('Мои слова', 'Найди нужные слова и собери свой список для практики.', '#my-words') + '</nav>';
+        + homeStartCard('Мои слова', 'Найди нужные слова и собери свой список для практики.', '#my-words') + homeShortReview() + '</nav>';
     return markup.replace('</p></div>', '</p>' + link + '</div>')
         .replace('<nav class="mg-home-grid', cards + '<nav class="mg-home-grid') + readingSourcesPanel();
 }
@@ -1889,13 +2244,19 @@ const readingSourceNames = [
         'К. Грёнбек, Дж. Р. Крюгер. An Introduction to Classical (Literary) Mongolian',
         'Б. Золжаргал и др. Монгол бичгийн гарын авлага I (2023)',
         'Г. Д. Санжеев, М. Н. Орловская, З. В. Шевернина. Этимологический словарь монгольских языков',
-        'Л. С. Пучковский. Каталог монгольских, бурят-монгольских и ойратских рукописей (1957)',
+        'Л. С. Пучковский. Монгольские, бурят-монгольские и ойратские рукописи и ксилографы Института востоковедения (1957)',
+        'Письмо Аргуна Филиппу IV, 1289 год. Национальный архив Франции',
+        'Э. Хэниш. О письмах Аргуна и Олджейту Филиппу Красивому (1949)',
+        'Л. С. Пучковский. Заключительная формула в письмах иль-ханов Аргуна и Ульдзэйту (1949)',
+        'Журнал «Шихихутуг» (2006)',
         'Монгол хэл 2. Гарын авлага',
         'Я.-У. Свантессон. Vowel Palatalization in Mongolian (1991)',
         'Batjargal et al. Traditional Mongolian Script Encodings (2011)',
         'Tana Wu. Eating and Drinking Expressions in Mongolian (2019)'
     ]],
     ['Словари и справочные сайты', [
+        'Monumenta Altaica',
+        'И. Грунтов. Исторический корпус монгольского языка',
         'Я. Цэвэл. Цахим толь',
         'Монгол хэлний их тайлбар толь',
         'Болор толь. Монгол–Орос толь',
